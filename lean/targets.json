@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-060239-304F-ZhaoTwoVincularPatternsSortingClassEnumeration",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b",
+      "source": {
+        "revision": "a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+        "path": "README.md",
+        "sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
+        "authors": [
+          "William Zhao"
+        ],
+        "locator": "Section 5, Table 4, p. 21 (printed and PDF), the row labelled A294790 and the conjecture sentence below the table.",
+        "prior_credit": "William Zhao stated the enumeration conjecture and recorded its OEIS correspondence in Table 4."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $\\sigma_1=1\\underline{32}$ and $\\sigma_2=\\underline{12}3$. Zhao conjectures that for every positive integer $n$, the sorting class has cardinality\n\n$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$\n\nHere $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ is the $i$th Catalan number. At $n=1$ the sum is empty. Table 4 pairs this formula with OEIS A294790.",
+          "title": "Enumeration for the stack avoiding the vincular patterns 1-32 and 12-3",
+          "value": "Formalizes Zhao’s enumeration for the right-greedy stack that simultaneously avoids the two specified vincular patterns, over every positive input length."
+        },
+        "zh": {
+          "statement": "设 $\\sigma_1=1\\underline{32}$，$\\sigma_2=\\underline{12}3$。Zhao 猜想，对每个正整数 $n$，排序类的基数满足\n\n$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$\n\n其中 $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ 是第 $i$ 个卡特兰数。$n=1$ 时求和为空。表 4 将此公式与 OEIS A294790 对照。",
+          "title": "同时规避相邻约束模式 1-32 和 12-3 的栈排序类计数",
+          "value": "形式化 Zhao 对同时规避这两种相邻约束模式的右贪心栈提出的计数猜想，涵盖每个正整数输入长度。"
+        }
+      }
+    }
+  }
 }
