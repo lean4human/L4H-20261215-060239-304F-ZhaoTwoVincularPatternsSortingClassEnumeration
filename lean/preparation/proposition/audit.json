@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n = 0 the antecedent is false. At n = 1 it is true and the range is empty. Arbitrarily large finite n satisfy the antecedent.",
+      "clause": "positive-length",
+      "conclusion": "Specializing the target at any positive length gives the row's equality at that length. Conversely, equalities for every positive integer give the target by introducing n and the proof of 1 ≤ n.",
+      "definitions": "The paper's Section 3 opens with Sort(SCσ) as the union of Sortₙ(SCσ) over n ≥ 1. The Table 4 heading takes the cardinality of a single component Sortₙ, so the equality is evaluated separately at each n.",
+      "dependencies": "Section 3, p. 4, supplies the length convention used by the Table 4 caption. Lean uses the natural order in line 43 and applies that index to both sides in lines 44–46.",
+      "hypotheses": "The length must be a positive integer. The Lean antecedent 1 ≤ n on a natural n implements that requirement. The pattern guards and membership filter supply the class being counted within the equality.",
+      "nonvacuity": "At n = 1 the admissible input set contains the singleton permutation, whose run drains its only entry. This case exercises the equality under an inhabited positive-length hypothesis.",
+      "quantifiers": "For each integer n ≥ 1, the A294790 row concerns the cardinality of the entire length-n sorting class. In Target.lean line 43, ∀ n : ℕ, 1 ≤ n → ranges over exactly those indices, with the same n bound in Fin n and Finset.Ico 1 n.",
+      "scope_and_credit": "William Zhao, arXiv:2410.17057v1, Section 5, p. 21, A294790 row and the conjecture sentence below Table 4. The frozen wording at README.md line 5 makes the Section 3 convention explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fin 1 has one permutation and Fin 2 has two. List.ofFn has length n, with its first value at index 0 corresponding to the paper's first entry.",
+      "clause": "input-permutations",
+      "conclusion": "The two assignments are inverse and φ preserves every strict comparison. Index conversion adds one to every position and preserves successor positions. The input bijection therefore preserves both relative order and the adjacency relations used throughout the run.",
+      "definitions": "Write φ(j) = j.val + 1 from Fin n onto {1,…,n}. Reading List.ofFn (fun i => p i) in increasing index order gives τ with τₖ₊₁ = φ(p(k)). Conversely, set p(k).val = τₖ₊₁ − 1. Distinct input values make this inverse assignment a bijection.",
+      "dependencies": "Section 1, pp. 1–2, introduces Sₙ and shows left-to-right processing in Figures 1–4. Section 2.1, pp. 3–4, expresses order equivalence by pairwise comparisons. Lean uses Fin, Equiv.Perm, List.ofFn and Finset.univ at lines 44–45.",
+      "hypotheses": "The paper input is a permutation of the n distinct ranks. In Lean the permutation type supplies totality, injectivity and surjectivity. Line 45 initializes the stack with [], as in the source run.",
+      "nonvacuity": "The identity p maps to the increasing paper input. Each new maximum can be pushed and the final decreasing output avoids 231.",
+      "quantifiers": "Fix any n ≥ 1. Every input τ ∈ Sₙ gives one p : Equiv.Perm (Fin n), and the filter considers every such p once. For each 0 ≤ k < n, the kth entry of the input list in Lean is p(k).",
+      "scope_and_credit": "Zhao's domain Sₙ underlies the p. 21 class. README.md line 19 specifies the one-line input and the initial run.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For S empty, Push uses line 14. For a singleton S the adjacent scan returns false at line 6. The adjacent pair may start at any positive index of x :: S, leaving an arbitrary gap after x.",
+      "clause": "pattern-1-32",
+      "conclusion": "The first operand of || in line 18 is true exactly when the proposed push creates Zhao's 132 with 32 underlined. A true test provides the positional witness (0,b,b+1), and every such witness is found by the adjacent-pair recursion.",
+      "definitions": "For S = y :: rest, zhaoTable4AdjacentDescentAbove x y rest tests x < z ∧ z < y when rest = z :: tail, then recurses with z as the new first entry. Induction on rest gives the equivalence with existence of an adjacent ordered pair (y′, z′) in S with x < z′ < y′.",
+      "dependencies": "Section 2.1, pp. 3–4, defines a vincular occurrence by order isomorphism plus adjacency of underlined entries. Target.lean lines 4–8 implement the pair search and line 18 uses its result in Push.",
+      "hypotheses": "S already avoids the two patterns and x is the next unread rank. Prepending x shifts the positions of every old triple equally, preserving its order and successor relations. Any new forbidden triple must use x and, since x is the top, x must occupy the first position.",
+      "nonvacuity": "With x = 1 and S = [3,4,2], S is valid and the scan skips (3,4) before finding (4,2). With x = 2 and S = [4,1,3], the old stack is valid and (2,4,3) in the candidate would be a classical 132, but positions of 4 and 3 have a gap and neither adjacent pair passes the guard.",
+      "quantifiers": "For any candidate entry x and current top-first stack S, a witness in x :: S is a triple of positions a < b < c with c = b+1 and values v[a] < v[c] < v[b]. Under the valid-stack invariant, any witness has a = 0 and corresponds to an adjacent pair anywhere in S.",
+      "scope_and_credit": "Section 5, p. 21, row A294790 visibly underlines the final 32 in the first pattern. README.md line 17 records c = b+1 and x[a] < x[c] < x[b].",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty old stack uses line 14 and a singleton gives rest.any = false. The third entry can immediately follow y or occur arbitrarily far below it.",
+      "clause": "pattern-12-3",
+      "conclusion": "The second operand is true exactly when the proposed insertion creates Zhao's 123 with 12 underlined. The inequalities give order type 123 and the forced indices give exactly the required adjacency.",
+      "definitions": "When S = y :: rest, x and y are consecutive. The second operand of || in lines 18–19 checks decide (x < y) && rest.any (fun z => decide (y < z)). Every successful any test chooses a z at a position after y. Conversely every permitted third position lies in rest.",
+      "dependencies": "Section 2.1, pp. 3–4, gives the positional rule and relative-order definition. Target.lean lines 15–19 use the top followed by a List.any search through the remainder.",
+      "hypotheses": "The old stack avoids both patterns, so an occurrence entirely in the old suffix is impossible. With x in the first position, the required successor of x is precisely the old top y.",
+      "nonvacuity": "With x = 2 and S = [3,1,4], the old stack is valid and the first guard is false. The second finds 2 < 3 < 4, with the entry 1 between 3 and 4. On input 4132 the true second guard pops 3 and yields 3214. Requiring the third position also to be adjacent would instead yield 2314, which contains 231.",
+      "quantifiers": "For any candidate entry x and valid current stack, a witness in x :: S has positions a < b < c with b = a+1 and vₐ < vᵦ < v𝒸. Such a witness must have (a,b) = (0,1), with c ranging over all farther positions.",
+      "scope_and_credit": "Section 5, p. 21, row A294790 visibly underlines the initial 12 in the second pattern. README.md line 17 records b = a+1 and xₐ < xᵦ < x𝒸.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With an empty stack, line 14 accepts immediately. Each retry strictly decreases stack length, and only a successful push consumes input. The empty-unread branch at line 26 emits the residual stack in top-first order.",
+      "clause": "right-greedy-stack",
+      "conclusion": "Induct on stack length for one entry. A false guard allows an immediate push, while a true guard forces exactly one pop and an equivalent recursive retry. This determines both results of Push and leaves a valid stack. Induct on the unread list using those results. Output matches the source execution, including the temporal order of forced pops and the final top-to-bottom drain.",
+      "definitions": "Target.lean lines 12–23 implement one entry. The Boolean disjunction blocks a push when either forbidden pattern occurs. In the blocked branch the recursive call is Push x rest and y :: popped places the old top before all later pops. The success branch returns an empty emitted list and puts x at the top. Lines 25–29 concatenate these outputs in input order and return the remaining stack when input is exhausted.",
+      "dependencies": "Section 1, pp. 1–2, and Figures 1–4 supply the right-greedy process and stack orientation. Section 2.1, p. 4, distinguishes premature pops from the final drain. Section 5, p. 21, specifies a single stack avoiding both patterns. Target.lean lines 12–29 encode the transition and output.",
+      "hypotheses": "The empty initial stack avoids both patterns. Popping to a suffix preserves every retained position order and adjacency, so a suffix of a valid stack stays valid. On a valid stack the two preceding clauses identify every possible forbidden triple introduced by the tentative new top.",
+      "nonvacuity": "For input 321, the candidate [1,2,3] forces a pop of 2 via the second guard. Retrying 1 on [3] succeeds and the drain produces [1,3], so the complete output is 213.",
+      "quantifiers": "For every unread entry x in order, apply the push rule to the current stack and repeat with the same x after every emitted top. Then process the rest of the input and drain the final stack once.",
+      "scope_and_credit": "Zhao's two restrictions govern the same first stack. README.md line 19 records immediate push, pop and retry, and final drainage.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "No triple exists in lengths 0, 1 or 2, and the search evaluates to false there. Every pair of successive witness positions may have a gap because both searches continue through the whole remaining tail.",
+      "clause": "classical-231-output",
+      "conclusion": "A true Boolean yields three increasing positions with z < x < y, and any such triple makes the corresponding three choices succeed. Therefore Contains231 = false is equivalent to w ∈ Avₙ(231). By Lemma 3.1 this is equivalent to s(w) = 12⋯n and hence to membership in Zhao's sorting class.",
+      "definitions": "Contains231 in lines 37–39 examines each possible first position x. With x fixed, Completes231 in lines 31–35 examines each later y and calls any over the tail after y for a z < x. The conjunction additionally checks x < y. The two recursions cover every ordered choice of first and second position and each tail search covers every permitted third position.",
+      "dependencies": "Section 3, p. 4, defines Sortₙ through s ∘ SC and states Lemma 3.1, credited to Knuth. Section 2.1 defines classical avoidance. Target.lean lines 31–39 implement the test and lines 44–45 use it after the first stack.",
+      "hypotheses": "The stack run moves each input rank exactly once from unread input to the stack and exactly once from the stack to output. Thus w remains a permutation of all n ranks and lies in the domain of Knuth's criterion. Applying the increasing ranking map preserves the strict inequalities of every witness.",
+      "nonvacuity": "Input 132 drains as 231, whose positions (1,2,3) give z = 1 < x = 2 < y = 3, so that input is excluded. The increasing input drains as a decreasing word and always passes. The scanner also detects the witness at positions (1,2,4) of the word 2431, which has no consecutive 231 triple.",
+      "quantifiers": "For each first-stack output w, test existence of positions a < b < c satisfying w[c] < w[a] < w[b]. In the membership condition of lines 44–45 this existential must be false for each input permutation admitted by the filter.",
+      "scope_and_credit": "README.md line 19 states both equivalent membership conditions. Knuth supplies the classical criterion and Zhao uses it for the Table 4 sorting classes.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower bound 1 excludes C₀ and the exclusive upper bound n yields the last index n−1 with coefficient 1 when n ≥ 2. At n = 1 the index set is empty. At n = 2 the right side is 1 + C₁ = 2.",
+      "clause": "enumeration",
+      "conclusion": "Both Lean sides equal the corresponding mathematical expressions in the row at each fixed n, so their equality is equivalent in both directions to Zhao's length-n cardinality equality. A discrepancy at any positive n would refute both formulations.",
+      "definitions": "Lines 44–45 count the members of the finite permutation universe whose first-stack output passes the 231 test. The bijection on input ranks restricts to a bijection from that filtered set onto Sortₙ because the run and the test agree for each input. Line 46 adds 1 and gives the summand (n - i) * catalan i at each i.",
+      "dependencies": "The A294790 row and Table 4 caption give the class and full formula. The preceding permutation and stack clauses justify the class bijection. Mathlib supplies finite sets, card, Ico, sum and catalan for lines 44–46.",
+      "hypotheses": "The filtered membership uses the simultaneous stack guards and the classical sorting criterion. In the sum i < n ensures that natural subtraction n − i agrees with the ordinary positive integer coefficient.",
+      "nonvacuity": "Independent enumeration from the all-triples source rule and a separate transcription of the Lean guards agree on every input of lengths 1 through 7. The counts 1, 2, 5, 13, 35, 99 and 295 agree with the expression on that range.",
+      "quantifiers": "At every n ≥ 1 take the cardinality of the input class and sum over integers i with 1 ≤ i ≤ n−1. The Lean binder in line 43 and the membership rule for Finset.Ico 1 n in line 46 give exactly these ranges.",
+      "scope_and_credit": "Section 5, p. 21, the A294790 row gives 1+∑ᵢ₌₁ⁿ⁻¹(n−i)Cᵢ and the sentence below names the tabulated results as conjectures. README.md lines 5–9 transcribe the equality and sequence identification. A294790 identifies the row and supplies no extra membership condition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The recurrence starts with C₀ = 1 and the sum omits i = 0. When n = 2 the only factor is C₁ = 1. At n = 1 no Catalan factor appears.",
+      "clause": "catalan-convention",
+      "conclusion": "At each summation index the paper's Cᵢ and Lean's catalan i are the same natural number, with the factor n − i attached to that same index.",
+      "definitions": "Mathlib's catalan is given by the Catalan recurrence with base 1. Dyck paths of semilength i satisfy that same recurrence by decomposing a nonempty path at its first return. Reflection at the first step below height zero counts the bad balanced paths by choose(2i,i+1), leaving choose(2i,i) − choose(2i,i+1) = choose(2i,i)/(i+1). This yields the binomial expression in the frozen text and its integrality.",
+      "dependencies": "Section 5, p. 21, directly above Table 4 identifies Cₙ as the nth Catalan number. README.md line 9 provides the conventional closed form. Target.lean imports Mathlib at line 1 and uses catalan i at line 46.",
+      "hypotheses": "The index i is natural and the denominator i+1 is positive. Within the conjecture i satisfies 1 ≤ i < n. The target uses the standard Catalan value at i itself.",
+      "nonvacuity": "When n = 3 the factors are C₁ = 1 and C₂ = 2 with coefficients 2 and 1, yielding 1 + 2·1 + 1·2 = 5. This checks the subscript and weight at the first two-term instance.",
+      "quantifiers": "For every natural i in the sum, Cᵢ denotes the Catalan number with index i. The equality of the two Catalan conventions is valid for all i ≥ 0, including the empty-object base case.",
+      "scope_and_credit": "Zhao specifies the Catalan sequence and its index in the A294790 row. The frozen binomial expression makes that convention explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Length one is the least length supplied by Section 3. The n = 0 case is outside the conjecture, and n = 2 is the first nonempty summation range.",
+      "clause": "length-one",
+      "conclusion": "The filter admits the unique permutation, so the left side is 1. The empty finite sum is 0, giving 1 + 0 on the right.",
+      "definitions": "The source sum runs from 1 to n−1, and Finset.Ico 1 1 contains no element because membership would require 1 ≤ i < 1. The singleton input starts with an empty stack, is pushed immediately and is drained as a singleton.",
+      "dependencies": "Section 3, p. 4, supplies the positive-length range. The sum bounds in the p. 21 row entail the length-one convention stated in README.md line 9. Target.lean lines 14, 26, 31–39 and 43–46 give both evaluations.",
+      "hypotheses": "The antecedent 1 ≤ 1 holds. Fin 1 has one rank and no list of length one contains a three-position witness.",
+      "nonvacuity": "In Lean lines 14 and 26 evaluate this run to the singleton stack. Lines 31–39 return false on its output and line 45 retains its input. This supplies the counted element explicitly.",
+      "quantifiers": "Specialize the universal statement to n = 1 and consider the unique element of Equiv.Perm (Fin 1).",
+      "scope_and_credit": "The empty-sum statement is the first instance of Zhao's A294790 row, as made explicit in the frozen manuscript.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f156cc9dbbed28db7addc997dd99dbc8848c8a2f9ff1cc9f3c3d5422a68b11ab",
+  "repository": "lean4human/L4H-20261215-060239-304F-ZhaoTwoVincularPatternsSortingClassEnumeration",
+  "reviewer_operation": "site-review-DlNw5EC4f_hK0uWXxMk9OzZIuJWkx4q9Zj-usYkKAwk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The A294790 row of Zhao, arXiv:2410.17057v1, Section 5, p. 21, fixes the ordered pattern labels 1-32 and 12-3 by the visible underlines, the class through the caption, and the entire expression 1 + Σ from i = 1 to n−1 of (n−i)Cᵢ. The paragraph above specifies a single stack avoiding both patterns. The sentence below the table reads “We leave the proof of these results tabulated in Table 4 as conjectures.” Section 3, p. 4, sets the positive-length convention for the family. Thus the source asks for the equality at every positive n for this row.\n\nFix any such n. The order-preserving bijection φ(j) = j.val + 1 transports the Lean one-line permutations to Sₙ and preserves every rank comparison. For the stack, the empty list satisfies both avoidance conditions. In a valid old stack S, any old forbidden triple in x :: S would already occur in S because prepending x shifts every old index by one. A new triple must start at x. For 1-32, its remaining positions form an adjacent descent (y,z) of S with x < z < y, and the first guard enumerates all such pairs. For 12-3, the second position is forced to be the old top y, and the second guard searches each later z for x < y < z. These descriptions provide witnesses in both directions. A pop retains a suffix, so all retained adjacencies and the avoidance invariant survive. Induction on stack length proves the result of the forced retries up to the first legal push, including the order of emitted entries. Induction on unread length then proves that applying φ entrywise to the Lean output gives the source output, including the final drain.\n\nEach stack move preserves the multiset across unread input, stack and output. At termination the output therefore contains each original rank once. The two 231 recursions choose the first and second positions, and the tail search chooses the third. They are true exactly for a witness at increasing positions with third value < first value < second value. Lemma 3.1 (Knuth) now applies to the output permutation. Its equivalence with West's map sending that output to the identity shows that an input lies in Sortₙ exactly when its Lean image passes the filter. The input bijection restricts to a bijection of these subsets, which proves equality of the represented left-hand cardinalities.\n\nFor the right-hand expression, Ico 1 n contains precisely 1 ≤ i < n, making n − i ordinary positive subtraction on each summand. Mathlib's catalan follows the Catalan recurrence, whose first-return Dyck path decomposition and reflection count give choose(2i,i)/(i+1), as recorded in the frozen manuscript. At n = 1 the filter has one qualifying singleton and the sum is zero. At n = 0 the implication imposes no equality. Consequently each admissible n has the same left and right values in the source and Lean. A proof of either universal equality gives the other, and a positive n where the values differ disproves both. This establishes completeness of the representation for all admissible lengths. The independent counts through 7 corroborate the correspondence on that finite range.\n\nThe single 1-32 result in Corollary 3.36, p. 13, has C₄ = 14 at n = 4, while the A294790 expression has 13. The single 12-3 formula in Theorem 3.42, p. 14, has 42 + 16 + 8 + 8 + 10 + 14 = 98 at n = 6, while A294790 has 99. Section 5 attributes preceding two-pattern results to the classical setting. The input 3142 separates that setting from the registered pair. Its candidate [2,4,1,3] passes the vincular guards and drains as 2413, which contains 231. With both patterns classical, the triple (2,4,3) blocks the last push, producing 4213, which avoids 231. The fixed source presents this row as a conjecture. The supplied records establish neither a full solution nor a separate permanent number for equivalent coverage. A294790 supplies sequence identification. The two frozen translations have the same 22 formulas, each parsed with KaTeX 0.19.1.",
+  "source_digest": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
+  "target_id": "proposition"
+}

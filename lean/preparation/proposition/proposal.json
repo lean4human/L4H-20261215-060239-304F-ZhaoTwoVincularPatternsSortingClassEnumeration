@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\sigma_1=1\\underline{32}$ and $\\sigma_2=\\underline{12}3$. Zhao conjectures that for every positive integer $n$, the sorting class has cardinality",
+      "id": "positive-length",
+      "lean_fragment": "  ∀ n : ℕ, 1 ≤ n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The map $\\mathrm{SC}_{\\sigma_1,\\sigma_2}$ reads a permutation of $\\{1,\\ldots,n\\}$ from left to right",
+      "id": "input-permutations",
+      "lean_fragment": "    (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n      zhaoTable4Contains231 (zhaoTable4Output (List.ofFn (fun i : Fin n => p i)) []) = false)).card =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Read the stack from top to bottom. An occurrence of $1\\underline{32}$ is a triple at indices $a<b<c$ with $c=b+1$ and values $x_a<x_c<x_b$.",
+      "id": "pattern-1-32",
+      "lean_fragment": "private def zhaoTable4AdjacentDescentAbove {n : ℕ} (x : Fin n) :\n    Fin n → List (Fin n) → Bool\n  | _, [] => false\n  | y, z :: rest =>\n      decide (x < z ∧ z < y) || zhaoTable4AdjacentDescentAbove x z rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An occurrence of $\\underline{12}3$ is a triple at indices $a<b<c$ with $b=a+1$ and values $x_a<x_b<x_c$.",
+      "id": "pattern-12-3",
+      "lean_fragment": "  | y :: rest =>\n      -- A newly created 1-32 uses an adjacent descent anywhere below x.\n      -- A newly created 12-3 uses y immediately below x and a larger entry farther down.\n      if zhaoTable4AdjacentDescentAbove x y rest ||\n          (decide (x < y) && rest.any (fun z => decide (y < z))) then",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The map $\\mathrm{SC}_{\\sigma_1,\\sigma_2}$ reads a permutation of $\\{1,\\ldots,n\\}$ from left to right and pushes the next entry whenever the resulting stack avoids both patterns. If the push is blocked, pop the top entry to the output and retry the same entry. After all input is read, pop the remaining stack to the output.",
+      "id": "right-greedy-stack",
+      "lean_fragment": "private def zhaoTable4Push {n : ℕ} (x : Fin n) :\n    List (Fin n) → List (Fin n) × List (Fin n)\n  | [] => ([], [x])\n  | y :: rest =>\n      -- A newly created 1-32 uses an adjacent descent anywhere below x.\n      -- A newly created 12-3 uses y immediately below x and a larger entry farther down.\n      if zhaoTable4AdjacentDescentAbove x y rest ||\n          (decide (x < y) && rest.any (fun z => decide (y < z))) then\n        let (popped, stack) := zhaoTable4Push x rest\n        (y :: popped, stack)\n      else\n        ([], x :: y :: rest)\n\nprivate def zhaoTable4Output {n : ℕ} : List (Fin n) → List (Fin n) → List (Fin n)\n  | [], stack => stack\n  | x :: unread, stack =>\n      let (popped, nextStack) := zhaoTable4Push x stack\n      popped ++ zhaoTable4Output unread nextStack",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The sorting class $\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})$ consists of the inputs whose output under this right-greedy map avoids classical $231$. Such an output has no triple at indices $a<b<c$ with $x_c<x_a<x_b$. Equivalently, applying West’s stack-sorting map $s$ to the output yields the identity.",
+      "id": "classical-231-output",
+      "lean_fragment": "private def zhaoTable4Completes231 {n : ℕ} (x : Fin n) : List (Fin n) → Bool\n  | [] => false\n  | y :: rest =>\n      (decide (x < y) && rest.any (fun z => decide (z < x))) ||\n        zhaoTable4Completes231 x rest\n\nprivate def zhaoTable4Contains231 {n : ℕ} : List (Fin n) → Bool\n  | [] => false\n  | x :: rest => zhaoTable4Completes231 x rest || zhaoTable4Contains231 rest\n\n/-- Zhao's Table 4 conjecture for the simultaneous avoidance of 1-32 and 12-3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n      zhaoTable4Contains231 (zhaoTable4Output (List.ofFn (fun i : Fin n => p i)) []) = false)).card =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$",
+      "id": "enumeration",
+      "lean_fragment": "  ∀ n : ℕ, 1 ≤ n →\n    (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n      zhaoTable4Contains231 (zhaoTable4Output (List.ofFn (fun i : Fin n => p i)) []) = false)).card =\n      1 + (Finset.Ico 1 n).sum (fun i => (n - i) * catalan i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ is the $i$th Catalan number.",
+      "id": "catalan-convention",
+      "lean_fragment": "      1 + (Finset.Ico 1 n).sum (fun i => (n - i) * catalan i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At $n=1$ the sum is empty.",
+      "id": "length-one",
+      "lean_fragment": "  ∀ n : ℕ, 1 ≤ n →\n    (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n      zhaoTable4Contains231 (zhaoTable4Output (List.ofFn (fun i : Fin n => p i)) []) = false)).card =\n      1 + (Finset.Ico 1 n).sum (fun i => (n - i) * catalan i)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target defines the right-greedy stack, detects classical 231 in its output, and states the proposed count at every positive length.",
+      "credit": "William Zhao stated the conjecture in arXiv:2410.17057v1 (2024), Section 5, Table 4, p. 21, and identified OEIS A294790. Lemma 3.1 credits Knuth with the classical 231 criterion.",
+      "motivation": "Zhao's Table 4 asks whether a weighted Catalan sum counts the permutations sortable through this two-pattern restricted stack followed by West's stack.",
+      "statement": "Let $\\sigma_1=1\\underline{32}$ and $\\sigma_2=\\underline{12}3$. Zhao conjectures that for every positive integer $n$, the sorting class has cardinality\n\n$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$\n\nHere $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ is the $i$th Catalan number. At $n=1$ the sum is empty. Table 4 pairs this formula with OEIS A294790.",
+      "title": "Enumeration for the stack avoiding the vincular patterns 1-32 and 12-3"
+    },
+    "zh": {
+      "contribution": "Lean 目标定义右贪心栈及其输出的经典 231 检测，并对每个正整数输入长度陈述计数等式。",
+      "credit": "William Zhao 在 2024 年的 arXiv:2410.17057v1 第 5 节第 21 页表 4 提出猜想，并给出 OEIS A294790 对照。引理 3.1 将经典 231 规避判据归于 Knuth。",
+      "motivation": "Zhao 在表 4 中询问，先通过同时规避两种相邻约束模式的栈，再经 West 栈排序得到恒等排列的输入，是否由这个带权卡特兰和计数。",
+      "statement": "设 $\\sigma_1=1\\underline{32}$，$\\sigma_2=\\underline{12}3$。Zhao 猜想，对每个正整数 $n$，排序类的基数满足\n\n$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$\n\n其中 $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ 是第 $i$ 个卡特兰数。$n=1$ 时求和为空。表 4 将此公式与 OEIS A294790 对照。",
+      "title": "同时规避相邻约束模式 1-32 和 12-3 的栈排序类计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-060239-304F-ZhaoTwoVincularPatternsSortingClassEnumeration",
+  "review_scope": {
+    "boundary_cases": "Length zero is outside the antecedent. At length one the class is a singleton and the sum is empty. At length two both inputs qualify and C₁ is the sole summand. At length three forbidden triples can occur for the first time.",
+    "correspondence": {
+      "conclusion": "For each positive n, the number of inputs accepted after the simultaneously restricted first stack equals 1 + Σ from i = 1 to n−1 of (n−i)Cᵢ.",
+      "correspondence": "The increasing rank bijection commutes with stack transitions and preserves classical 231 witnesses. Knuth's criterion yields a bijection of qualifying inputs. The sum bounds, natural coefficients and Catalan factors agree termwise. These facts transport the equality in both directions.",
+      "definitions": "The consecutive-pair and later-entry guards test the only new forbidden triples created at a tentative top push. A stack pop retains a suffix. Output proceeds in the order of forced pops and final drainage, with classical 231 checked on the resulting permutation.",
+      "hypotheses": "The length is positive, the input is a one-line permutation of n distinct ranks and the initial stack is empty. The valid-stack premise of the local guard equivalences follows inductively from initialization, suffix pops and legal pushes.",
+      "reviewer": "site-review-DlNw5EC4f_hK0uWXxMk9OzZIuJWkx4q9Zj-usYkKAwk",
+      "scope": "One conjectured cardinality family for the precise A294790 pair at all positive lengths. The supplied single-pattern theorems and results about two classical patterns have different classes. The original evidence and the original HTTP rejection are retained in provenance.",
+      "source_statement": "William Zhao, arXiv:2410.17057v1, Section 5, p. 21, Table 4 A294790 row, its caption and adjacent paragraphs. The table gives the complete weighted Catalan expression and marks its proof as a conjecture."
+    },
+    "dependencies": "Zhao's Sections 1 and 2.1 give greedy processing and vincular occurrences. Section 3 and Knuth's Lemma 3.1 give the positive-length class and membership criterion. Section 5 selects the two patterns and Catalan expression. Target.lean uses Mathlib's ranks, lists, finite sets and catalan.",
+    "domains": "Positive lengths n, all permutations of Fin n corresponding to Sₙ, top-first stack lists, all increasing position triples in output, and natural-valued cardinalities and sums.",
+    "nonvacuity": "Increasing input always qualifies because each successive maximum can be pushed and the decreasing output contains no 231. The input 132 yields 231 and is rejected. Independently compared all permutations at each length 1 through 7.",
+    "preparer": "site-publication-a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+    "reviewer": "site-review-DlNw5EC4f_hK0uWXxMk9OzZIuJWkx4q9Zj-usYkKAwk",
+    "source_sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
+    "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "William Zhao"
+    ],
+    "locator": "Section 5, Table 4, p. 21 (printed and PDF), the row labelled A294790 and the conjecture sentence below the table.",
+    "path": "README.md",
+    "prior_credit": "William Zhao stated the enumeration conjecture and recorded its OEIS correspondence in Table 4.",
+    "revision": "a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+    "sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca"
+  },
+  "source_digest": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
+  "sources": {
+    "README.md": {
+      "sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Starting with `y`, does the stack contain an adjacent descent whose two entries exceed `x`? -/\nprivate def zhaoTable4AdjacentDescentAbove {n : ℕ} (x : Fin n) :\n    Fin n → List (Fin n) → Bool\n  | _, [] => false\n  | y, z :: rest =>\n      decide (x < z ∧ z < y) || zhaoTable4AdjacentDescentAbove x z rest\n\n/-- Pop until the next input can be pushed. Return the popped entries in output order\nand the stack after the push, with its top first. -/\nprivate def zhaoTable4Push {n : ℕ} (x : Fin n) :\n    List (Fin n) → List (Fin n) × List (Fin n)\n  | [] => ([], [x])\n  | y :: rest =>\n      -- A newly created 1-32 uses an adjacent descent anywhere below x.\n      -- A newly created 12-3 uses y immediately below x and a larger entry farther down.\n      if zhaoTable4AdjacentDescentAbove x y rest ||\n          (decide (x < y) && rest.any (fun z => decide (y < z))) then\n        let (popped, stack) := zhaoTable4Push x rest\n        (y :: popped, stack)\n      else\n        ([], x :: y :: rest)\n\nprivate def zhaoTable4Output {n : ℕ} : List (Fin n) → List (Fin n) → List (Fin n)\n  | [], stack => stack\n  | x :: unread, stack =>\n      let (popped, nextStack) := zhaoTable4Push x stack\n      popped ++ zhaoTable4Output unread nextStack\n\nprivate def zhaoTable4Completes231 {n : ℕ} (x : Fin n) : List (Fin n) → Bool\n  | [] => false\n  | y :: rest =>\n      (decide (x < y) && rest.any (fun z => decide (z < x))) ||\n        zhaoTable4Completes231 x rest\n\nprivate def zhaoTable4Contains231 {n : ℕ} : List (Fin n) → Bool\n  | [] => false\n  | x :: rest => zhaoTable4Completes231 x rest || zhaoTable4Contains231 rest\n\n/-- Zhao's Table 4 conjecture for the simultaneous avoidance of 1-32 and 12-3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n      zhaoTable4Contains231 (zhaoTable4Output (List.ofFn (fun i : Fin n => p i)) []) = false)).card =\n      1 + (Finset.Ico 1 n).sum (fun i => (n - i) * catalan i)\n",
+    "state": "preparing",
+    "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b"
+  },
+  "target_id": "proposition"
+}
