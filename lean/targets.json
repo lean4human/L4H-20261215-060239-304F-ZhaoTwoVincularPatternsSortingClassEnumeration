@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b",
-      "source": {
-        "revision": "a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
-        "path": "README.md",
-        "sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
-        "authors": [
-          "William Zhao"
-        ],
-        "locator": "Section 5, Table 4, p. 21 (printed and PDF), the row labelled A294790 and the conjecture sentence below the table.",
-        "prior_credit": "William Zhao stated the enumeration conjecture and recorded its OEIS correspondence in Table 4."
-      },
       "reading": {
         "en": {
           "statement": "Let $\\sigma_1=1\\underline{32}$ and $\\sigma_2=\\underline{12}3$. Zhao conjectures that for every positive integer $n$, the sorting class has cardinality\n\n$$\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{\\sigma_1,\\sigma_2})\\bigr| = 1+\\sum_{i=1}^{n-1}(n-i)C_i.$$\n\nHere $C_i=\\frac{1}{i+1}\\binom{2i}{i}$ is the $i$th Catalan number. At $n=1$ the sum is empty. Table 4 pairs this formula with OEIS A294790.",
@@ -35,7 +23,43 @@
           "title": "同时规避相邻约束模式 1-32 和 12-3 的栈排序类计数",
           "value": "形式化 Zhao 对同时规避这两种相邻约束模式的右贪心栈提出的计数猜想，涵盖每个正整数输入长度。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "Length zero is outside the antecedent. At length one the class is a singleton and the sum is empty. At length two both inputs qualify and C₁ is the sole summand. At length three forbidden triples can occur for the first time.",
+        "correspondence": {
+          "conclusion": "For each positive n, the number of inputs accepted after the simultaneously restricted first stack equals 1 + Σ from i = 1 to n−1 of (n−i)Cᵢ.",
+          "correspondence": "The increasing rank bijection commutes with stack transitions and preserves classical 231 witnesses. Knuth's criterion yields a bijection of qualifying inputs. The sum bounds, natural coefficients and Catalan factors agree termwise. These facts transport the equality in both directions.",
+          "definitions": "The consecutive-pair and later-entry guards test the only new forbidden triples created at a tentative top push. A stack pop retains a suffix. Output proceeds in the order of forced pops and final drainage, with classical 231 checked on the resulting permutation.",
+          "hypotheses": "The length is positive, the input is a one-line permutation of n distinct ranks and the initial stack is empty. The valid-stack premise of the local guard equivalences follows inductively from initialization, suffix pops and legal pushes.",
+          "reviewer": "site-review-DlNw5EC4f_hK0uWXxMk9OzZIuJWkx4q9Zj-usYkKAwk",
+          "scope": "One conjectured cardinality family for the precise A294790 pair at all positive lengths. The supplied single-pattern theorems and results about two classical patterns have different classes. The original evidence and the original HTTP rejection are retained in provenance.",
+          "source_statement": "William Zhao, arXiv:2410.17057v1, Section 5, p. 21, Table 4 A294790 row, its caption and adjacent paragraphs. The table gives the complete weighted Catalan expression and marks its proof as a conjecture."
+        },
+        "dependencies": "Zhao's Sections 1 and 2.1 give greedy processing and vincular occurrences. Section 3 and Knuth's Lemma 3.1 give the positive-length class and membership criterion. Section 5 selects the two patterns and Catalan expression. Target.lean uses Mathlib's ranks, lists, finite sets and catalan.",
+        "domains": "Positive lengths n, all permutations of Fin n corresponding to Sₙ, top-first stack lists, all increasing position triples in output, and natural-valued cardinalities and sums.",
+        "evidence": {
+          "audit_sha256": "c6d876046aee4ce0710b9b94af5d7a54e66cc6d767429fc4416c34a9b674b4d7",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f156cc9dbbed28db7addc997dd99dbc8848c8a2f9ff1cc9f3c3d5422a68b11ab"
+        },
+        "nonvacuity": "Increasing input always qualifies because each successive maximum can be pushed and the decreasing output contains no 231. The input 132 yields 231 and is rejected. Independently compared all permutations at each length 1 through 7.",
+        "preparer": "site-publication-a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+        "reviewer": "site-review-DlNw5EC4f_hK0uWXxMk9OzZIuJWkx4q9Zj-usYkKAwk",
+        "source_sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca",
+        "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b"
+      },
+      "source": {
+        "authors": [
+          "William Zhao"
+        ],
+        "locator": "Section 5, Table 4, p. 21 (printed and PDF), the row labelled A294790 and the conjecture sentence below the table.",
+        "path": "README.md",
+        "prior_credit": "William Zhao stated the enumeration conjecture and recorded its OEIS correspondence in Table 4.",
+        "revision": "a97d4bedc9cc2bc039a4f9e4e15147016a1d12a7",
+        "sha256": "54d2fd48b563aa2a144615de9e5125a60bb1cb4879c068040d72fc13cb4b2bca"
+      },
+      "state": "ready",
+      "target_digest": "280a04845ee997e4828cb85837719ecc6327d66efa638ab6cc1908575ec49d3b"
     }
   }
 }
